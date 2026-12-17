@@ -69,3 +69,48 @@ Login dengan emel admin. Kau akan nampak:
   - Tekan **✎** pada baris tertentu untuk tolak butiran itu sahaja + sebabnya
 
 Jumlah diluluskan dikira automatik selepas tolak.
+
+## 8. Di mana data disimpan
+
+Semua tuntutan, butiran dan **gambar resit** disimpan dalam Firebase (Firestore):
+
+- `/claims/{id}` — maklumat tuntutan
+- `/claims/{id}/receipts/{itemId}` — gambar resit, satu dokumen setiap gambar
+
+Gambar dimampatkan automatik sebelum dihantar (maksimum 1400px, JPEG) supaya laju dan jimat kuota.
+
+Login di mana-mana peranti dengan akaun yang sama — semuanya turun semula sendiri. Tiada apa perlu dipasang pada komputer.
+
+### Rekod yang belum naik ke cloud
+
+Tuntutan yang dimasukkan **sebelum** login berjaya disambung hanya wujud dalam browser peranti itu. Sistem kesan ini sendiri dan papar banner kuning di atas senarai:
+
+> *N tuntutan belum naik ke cloud*
+
+Tekan **Naikkan sekarang**, atau pergi **Tetapan → Simpanan cloud → Naikkan ke cloud**. Gambar resit naik sekali. Papan tersebut juga tunjuk berapa tuntutan sudah selamat dalam cloud dan berapa keping resit disimpan.
+
+### Simpanan luar talian (pilihan)
+
+Untuk audit atau arkib, ada dua butang dalam **Tetapan → Simpanan cloud**:
+
+| Butang | Fail yang keluar |
+|---|---|
+| **Muat turun semua resit (.zip)** | `resit_semua.zip` — satu folder bagi setiap tuntutan |
+| **Simpan sandaran (.json)** | salinan penuh semua data |
+
+Dalam setiap tuntutan pula ada **Cetak / PDF**, **Muat turun Word** dan **Muat turun resit (.zip)**. Nama fail bermula dengan bulan tuntutan (contoh `2026-12_CLM-2026-001_Ahmad-Faiz.pdf`) supaya tersusun ikut bulan dalam folder akaun.
+
+Ini semua pilihan sahaja — untuk kegunaan harian, cloud sudah memadai.
+
+## 9. Status tuntutan & peranan
+
+| Status | Siapa boleh set |
+|---|---|
+| Draf, Dihantar | Staf dan admin |
+| Diluluskan, Dibayar, Tak boleh claim | Admin sahaja |
+
+**Sebelum login**, sistem tak tahu siapa pengguna, jadi pemilik peranti dapat kawalan penuh — semua status boleh ditukar dan panel Keputusan Admin terbuka. Satu nota kuning muncul mengingatkan bahawa keputusan itu belum naik ke cloud.
+
+**Selepas login**, peranan sebenar digunakan: emel dalam `ADMIN_EMAILS` dapat semua status, yang lain hanya Draf dan Dihantar.
+
+Firestore Rules tetap penjaga sebenar. Walaupun seseorang mengubah kod di browser, cubaan staf menulis status Diluluskan/Dibayar/Tak boleh claim akan ditolak oleh server.

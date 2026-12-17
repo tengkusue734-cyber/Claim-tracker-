@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#0f766e" />
     <meta name="description" content="Rekod tuntutan perbelanjaan staf dengan gambar resit, kemudian muat turun sebagai PDF atau Word." />
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" href="favicon.ico?v=4" sizes="any" />
-    <link rel="icon" href="icon.svg?v=4" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4" />
+    <link rel="icon" href="favicon.ico?v=7" sizes="any" />
+    <link rel="icon" href="icon.svg?v=7" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=7" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=7" />
     <title>Claim Tracker — Tuntutan Staf</title>
   </head>
   <body>
@@ -25,6 +25,10 @@
 
       <div class="tab-panel" id="listPanel">
         <div class="role-note" id="roleNote" hidden></div>
+        <div class="cloud-banner" id="cloudBanner" hidden>
+          <div><b id="bannerTitle"></b><span id="bannerText"></span></div>
+          <button type="button" id="bannerUpload">Naikkan sekarang</button>
+        </div>
         <section class="stat-grid" aria-label="Ringkasan tuntutan">
           <article class="stat all"><small>Semua tuntutan</small><strong id="statAll">0</strong><span id="statAllNote">0 rekod</span></article>
           <article class="stat draft"><small>Draf</small><strong id="statDraft">0</strong><span id="statDraftNote">Belum dihantar</span></article>
@@ -38,7 +42,10 @@
         <section class="list-section" aria-labelledby="listTitle">
           <div class="section-heading">
             <div><p class="eyebrow">SENARAI</p><h2 id="listTitle">Semua tuntutan</h2></div>
-            <span class="count" id="claimCount">0 tuntutan</span>
+            <div class="head-actions">
+              <button type="button" class="link-button" id="bulkZip">⬇ Resit (.zip)</button>
+              <span class="count" id="claimCount">0 tuntutan</span>
+            </div>
           </div>
           <div class="filter-switch" role="group" aria-label="Tapis tuntutan">
             <button type="button" class="active" data-filter="all">Semua</button>
@@ -104,6 +111,24 @@
           </div>
           <input id="importFile" type="file" accept="application/json,.json" hidden />
         </section>
+
+        <section class="list-section" aria-labelledby="cloudTitle">
+          <div class="section-heading"><div><p class="eyebrow">SIMPANAN</p><h2 id="cloudTitle">Simpanan cloud</h2></div><span class="count" id="cloudBadge">—</span></div>
+          <p class="form-help">Semua tuntutan dan gambar resit disimpan dalam Firebase. Bila kau login di telefon atau komputer lain, semuanya turun semula sendiri. Tiada apa perlu dipasang.</p>
+          <div class="cloud-grid">
+            <div class="cloud-box"><small>Dalam cloud</small><strong id="cloudUp">0</strong><span>tuntutan</span></div>
+            <div class="cloud-box warn" id="cloudPendingBox"><small>Belum naik</small><strong id="cloudPending">0</strong><span>tuntutan</span></div>
+            <div class="cloud-box"><small>Gambar resit</small><strong id="cloudReceipts">0</strong><span>keping</span></div>
+          </div>
+          <button type="button" class="save-button" id="uploadCloud" hidden>Naikkan ke cloud</button>
+          <p id="cloudNote" class="form-help"></p>
+          <div class="two-columns backup-actions">
+            <button type="button" class="save-button ghost" id="bulkZipSettings">Muat turun semua resit (.zip)</button>
+            <button type="button" class="save-button ghost" id="exportBackup2">Simpan sandaran (.json)</button>
+          </div>
+          <p class="form-help">Dua butang di atas untuk simpanan luar talian — contoh bila akaun minta fail untuk audit. Ia tak perlu untuk kegunaan harian.</p>
+        </section>
+
       </div>
     </main>
 
@@ -123,10 +148,11 @@
     </template>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-    <script src="app-config.js?v=4"></script>
-    <script src="default-logo.js?v=4"></script>
-    <script src="claim.js?v=4"></script>
-    <script src="app.js?v=4"></script>
-    <script type="module" src="cloud.js?v=4"></script>
+    <script src="app-config.js?v=7"></script>
+    <script src="default-logo.js?v=7"></script>
+    <script src="zip.js?v=7"></script>
+    <script src="claim.js?v=7"></script>
+    <script src="app.js?v=7"></script>
+    <script type="module" src="cloud.js?v=7"></script>
   </body>
 </html>

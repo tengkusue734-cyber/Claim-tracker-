@@ -60,8 +60,9 @@ function renderDecision() {
   const admin = isAdminUser();
   panel.hidden = !admin;
   $("#itemAdmin").hidden = !admin;
+  $("#decisionOffline").hidden = signedIn() || !admin;
   if (!admin) return;
-  $("#decisionWho").textContent = claim.ownerEmail || claim.staffName || "";
+  $("#decisionWho").textContent = signedIn() ? (claim.ownerEmail || claim.staffName || "") : "Mod luar talian";
   if (document.activeElement !== $("#decisionRemark")) $("#decisionRemark").value = claim.remark || "";
   document.querySelectorAll("[data-decide]").forEach(button => {
     button.classList.toggle("is-current", button.dataset.decide === claim.status);
@@ -205,6 +206,7 @@ function start() {
 
   $("#printClaim").addEventListener("click", () => { location.href = `print.html?id=${encodeURIComponent(claim.id)}`; });
   $("#wordClaim").addEventListener("click", () => downloadWord(claim));
+  $("#zipClaim").addEventListener("click", () => downloadReceipts(findClaim(claim.id) || claim));
 
   $("#deleteClaim").addEventListener("click", () => {
     if (!confirmDeleteClaim) {

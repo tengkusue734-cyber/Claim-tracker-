@@ -120,7 +120,7 @@ function renderList() {
   });
 }
 
-function renderAll() { claims = readClaims(); renderRole(); renderStats(); renderList(); refreshStorage(); }
+function renderAll() { claims = readClaims(); renderRole(); renderStats(); renderList(); refreshStorage(); renderCloud(); }
 document.addEventListener("claim-cloud-data", renderAll);
 document.addEventListener("claim-cloud-ready", renderAll);
 
@@ -149,6 +149,111 @@ $(".filter-switch").addEventListener("click", event => {
 
 $("#searchBox").addEventListener("input", event => { search = event.target.value; renderList(); });
 $("#staffFilter").addEventListener("change", event => { staffFilter = event.target.value; renderList(); });
+
+/* --------------------------------------------------------------------------
+   Papan simpanan cloud
+   -------------------------------------------------------------------------- */
+function receiptTotal(list) {
+  return list.reduce((sum, claim) => sum + itemsOf(claim).filter(item => item && (item.hasReceipt || (item.receipt && item.receipt.dataUrl))).length, 0);
+}
+
+function renderCloud() {
+  const cloud = window.ctCloud;
+  const all = readClaims();
+  const banner = $("#cloudBanner");
+  const button = $("#uploadCloud");
+  const badge = $("#cloudBadge");
+  const note = $("#cloudNote");
+
+  $("#cloudReceipts").textContent = receiptTotal(all);
+
+  if (!cloud || !cloud.user) {
+    $("#cloudUp").textContent = "—";
+    $("#cloudPending").textContent = all.length;
+    $("#cloudPendingBox").hidden = !all.length;
+    badge.textContent = "Belum login";
+    button.hidden = true;
+    note.textContent = all.length
+      ? `${all.length} tuntutan ada dalam peranti ini sahaja. Tekan Login Google di atas supaya ia naik ke cloud dan selamat walaupun browser dibersihkan.`
+      : "Login Google untuk simpan tuntutan dalam cloud.";
+    banner.hidden = !all.length;
+    if (all.length) {
+      $("#bannerTitle").textContent = `${all.length} tuntutan belum naik ke cloud`;
+      $("#bannerText").textContent = "Ia tersimpan dalam browser ini sahaja. Login Google dahulu.";
+      $("#bannerUpload").hidden = true;
+    }
+    return;
+  }
+
+  if (!cloud.synced) {
+    badge.textContent = "Menyemak…";
+    button.hidden = true;
+    note.textContent = "Sedang menyemak apa yang sudah ada dalam cloud…";
+    banner.hidden = true;
+    return;
+  }
+
+  const pending = cloud.pending ? cloud.pending() : [];
+  const inCloud = all.length - pending.length;
+  $("#cloudUp").textContent = inCloud;
+  $("#cloudPending").textContent = pending.length;
+  $("#cloudPendingBox").hidden = !pending.length;
+  badge.textContent = pending.length ? `${pending.length} belum naik` : "Semua selamat";
+
+  if (pending.length) {
+    button.hidden = false;
+    button.textContent = `Naikkan ${pending.length} tuntutan ke cloud`;
+    note.textContent = "Rekod ini dimasukkan sebelum login tersambung, jadi ia belum pernah naik. Tekan butang di atas — gambar resit naik sekali.";
+    banner.hidden = false;
+    $("#bannerTitle").textContent = `${pending.length} tuntutan belum naik ke cloud`;
+    $("#bannerText").textContent = "Ia ada dalam peranti ini sahaja. Naikkan supaya selamat dan boleh dibuka dari telefon.";
+    $("#bannerUpload").hidden = false;
+  } else {
+    button.hidden = true;
+    note.textContent = `Semua ${inCloud} tuntutan berserta gambar resit sudah ada dalam cloud. Login di mana-mana peranti untuk buka semula.`;
+    banner.hidden = true;
+  }
+}
+
+async function runUpload(button) {
+  const cloud = window.ctCloud;
+  if (!cloud || !cloud.uploadAll) return;
+  const original = button.textContent;
+  button.disabled = true;
+  try {
+    const result = await cloud.uploadAll(progress => {
+      button.textContent = `Menaikkan ${progress.done + progress.failed} daripada ${progress.total}…`;
+    });
+    renderAll();
+    renderCloud();
+    if (result.failed) toast(`${result.done} berjaya naik, ${result.failed} gagal. Cuba lagi atau semak sambungan internet.`);
+    else if (result.done) toast(`${result.done} tuntutan berjaya naik ke cloud berserta gambar resit.`);
+  } catch (error) {
+    console.error(error);
+    toast("Gagal naikkan ke cloud. Semak sambungan internet.");
+  } finally { button.disabled = false; button.textContent = original; }
+}
+
+$("#uploadCloud").addEventListener("click", event => runUpload(event.currentTarget));
+$("#bannerUpload").addEventListener("click", event => runUpload(event.currentTarget));
+$("#exportBackup2").addEventListener("click", exportBackup);
+$("#bulkZipSettings").addEventListener("click", () => $("#bulkZip").click());
+document.addEventListener("claim-cloud-ready", renderCloud);
+document.addEventListener("claim-cloud-synced", renderCloud);
+document.addEventListener("claim-cloud-data", renderCloud);
+
+/* Muat turun semua gambar resit bagi tuntutan yang sedang dipaparkan */
+$("#bulkZip").addEventListener("click", async () => {
+  const button = $("#bulkZip");
+  const list = visibleClaims();
+  const label = [filter === "all" ? "semua" : filter, staffFilter === "all" ? "" : staffFilter].filter(Boolean).join("-");
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = "Menyiapkan…";
+  try { await downloadReceiptsBulk(list, label); }
+  catch (error) { console.error(error); toast("Gagal sediakan fail ZIP."); }
+  finally { button.disabled = false; button.textContent = original; }
+});
 
 function createClaim() {
   const claim = blankClaim();

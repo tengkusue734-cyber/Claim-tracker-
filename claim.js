@@ -159,6 +159,13 @@ function rejectedCount(claim) {
 /* Peranan pengguna semasa (diisi oleh cloud.js) */
 function currentUser() { try { return JSON.parse(localStorage.getItem("claim-tracker-profile-v1")) || null; } catch { return null; } }
 function isAdminUser() {
+  /* Belum login = tiada peranan untuk dikuatkuasakan.
+     Sistem tak boleh tahu siapa pengguna sebelum login, jadi menganggap
+     dia "staf biasa" bermakna pemilik sendiri tersekat daripada menukar
+     status pada perantinya sendiri. Bila sudah login barulah peranan
+     sebenar digunakan. Firestore Rules tetap penjaga sebenar di cloud:
+     staf yang cuba tulis status lulus/dibayar/tak-boleh akan ditolak. */
+  if (!signedIn()) return true;
   if (window.ctCloud && window.ctCloud.ready) return !!window.ctCloud.isAdmin;
   const profile = currentUser();
   return !!(profile && profile.isAdmin);
@@ -508,6 +515,71 @@ const DOC_STYLE = `
 `;
 
 /* ---------- Eksport Word (.doc) ---------- */
+/* --------------------------------------------------------------------------
+   Nama fail untuk simpanan (Google Drive / folder akaun)
+   Bermula dengan bulan tuntutan supaya fail tersusun ikut tarikh dalam folder.
+   Contoh: 2026-12_CLM-2026-001_Ahmad-Faiz.pdf
+   -------------------------------------------------------------------------- */
+function docFileBase(claim) {
+  const period = (claim && claim.period) || today().slice(0, 7);
+  const staff = safeName(claim && claim.staffName ? claim.staffName : "staf");
+  return `${period}_${safeName((claim && claim.claimNo) || "tuntutan")}_${staff}`;
+}
+
+/* Kumpul gambar resit satu tuntutan sebagai senarai fail untuk ZIP */
+function receiptFiles(claim) {
+  const files = [];
+  itemsOf(claim).forEach((item, index) => {
+    if (!item || !item.receipt || !item.receipt.dataUrl) return;
+    const bytes = dataUrlToBytes(item.receipt.dataUrl);
+    if (!bytes || !bytes.length) return;
+    const label = safeName(item.item || item.description || "resit").slice(0, 40);
+    const order = String(index + 1).padStart(2, "0");
+    files.push({
+      name: `${order}_${item.date || "tiada-tarikh"}_${label}.${dataUrlExt(item.receipt.dataUrl)}`,
+      data: bytes
+    });
+  });
+  return files;
+}
+
+/* Muat turun semua resit satu tuntutan sebagai satu fail ZIP */
+function downloadReceipts(claim) {
+  const files = receiptFiles(claim);
+  if (!files.length) { toast("Tuntutan ini tiada gambar resit."); return false; }
+  downloadBlob(`${docFileBase(claim)}_resit.zip`, buildZip(files));
+  toast(`${files.length} gambar resit dimuat turun dalam satu fail ZIP.`);
+  return true;
+}
+
+/* Muat turun resit bagi banyak tuntutan sekali gus — setiap tuntutan satu folder */
+async function downloadReceiptsBulk(claims, label) {
+  const list = Array.isArray(claims) ? claims : [];
+  if (!list.length) { toast("Tiada tuntutan dalam tapisan ini."); return false; }
+
+  // Kalau sudah login, ambil dahulu resit yang belum ada pada peranti ini
+  if (window.ctCloud && window.ctCloud.user && window.ctCloud.receipts) {
+    const missing = list.filter(claim => itemsOf(claim).some(item => item && item.hasReceipt && !(item.receipt && item.receipt.dataUrl)));
+    for (const claim of missing) {
+      try { await window.ctCloud.receipts(claim.id); } catch (error) { console.error(error); }
+    }
+    if (missing.length) {
+      const fresh = readClaims();
+      list.forEach((claim, index) => { const found = fresh.find(c => c.id === claim.id); if (found) list[index] = found; });
+    }
+  }
+
+  const files = [];
+  list.forEach(claim => {
+    const folder = docFileBase(claim);
+    receiptFiles(claim).forEach(file => files.push({ name: `${folder}/${file.name}`, data: file.data }));
+  });
+  if (!files.length) { toast("Tiada gambar resit dalam tapisan ini."); return false; }
+  downloadBlob(`resit_${safeName(label || today())}.zip`, buildZip(files));
+  toast(`${files.length} gambar resit daripada ${list.length} tuntutan dimuat turun.`);
+  return true;
+}
+
 function downloadWord(claim) {
   const html = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
@@ -517,7 +589,7 @@ function downloadWord(claim) {
 <style>@page{size:A4; margin:18mm 16mm;} ${DOC_STYLE}</style>
 </head><body>${claimFormHtml(claim)}</body></html>`;
   const blob = new Blob(["﻿", html], { type: "application/msword;charset=utf-8" });
-  downloadBlob(`${safeName(claim.claimNo || "tuntutan")}-${safeName(claim.staffName)}.doc`, blob);
+  downloadBlob(`${docFileBase(claim)}.doc`, blob);
   toast("Fail Word dimuat turun. Buka dengan Microsoft Word atau Google Docs.");
 }
 

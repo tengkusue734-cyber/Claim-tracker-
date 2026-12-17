@@ -18,6 +18,12 @@ if (!printClaim) {
   document.addEventListener("claim-cloud-data", () => { const fresh = findClaim(printId); if (fresh) { Object.assign(printClaim, fresh); paint(); } });
   document.addEventListener("claim-cloud-ready", () => { if (window.ctCloud && window.ctCloud.user) window.ctCloud.receipts(printId); });
   if (window.ctCloud && window.ctCloud.user) window.ctCloud.receipts(printId);
+  // Chrome ambil nama fail PDF daripada tajuk halaman — tukar sementara waktu cetak
+  const pageTitle = document.title;
+  window.addEventListener("beforeprint", () => { document.title = docFileBase(printClaim); });
+  window.addEventListener("afterprint", () => { document.title = pageTitle; });
+
   $("#printButton").addEventListener("click", () => window.print());
   $("#wordButton").addEventListener("click", () => downloadWord(printClaim));
+  $("#zipButton").addEventListener("click", () => downloadReceipts(findClaim(printId) || printClaim));
 }

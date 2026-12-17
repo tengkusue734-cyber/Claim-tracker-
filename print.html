@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f766e" />
-    <link rel="icon" href="favicon.ico?v=4" sizes="any" />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="icon" href="favicon.ico?v=7" sizes="any" />
+    <link rel="stylesheet" href="styles.css?v=7" />
     <title>Borang Tuntutan · Claim Tracker</title>
   </head>
   <body class="print-body">
@@ -13,16 +13,18 @@
       <a class="toolbar-back" href="index.html" id="backLink">← Kembali</a>
       <div class="toolbar-actions">
         <label class="toolbar-toggle"><input type="checkbox" id="withImages" checked /> Sertakan gambar resit</label>
+        <button type="button" class="save-button ghost" id="zipButton">Resit (.zip)</button>
         <button type="button" class="save-button ghost" id="wordButton">Word</button>
         <button type="button" class="save-button" id="printButton">Cetak / Simpan PDF</button>
       </div>
     </div>
-    <p class="doc-tip no-print">Dalam tetingkap cetak, pilih <b>Save as PDF</b> sebagai printer untuk dapatkan fail PDF yang boleh dihantar kepada bahagian akaun melalui emel atau WhatsApp.</p>
+    <p class="doc-tip no-print">Dalam tetingkap cetak, pilih <b>Save as PDF</b> sebagai printer. Fail akan turun dengan nama tersusun seperti <b>2026-12_CLM-2026-001_Nama-Staf.pdf</b> supaya mudah dicari dalam folder akaun atau Google Drive.</p>
     <div id="docRoot"></div>
-    <script src="app-config.js?v=4"></script>
-    <script src="default-logo.js?v=4"></script>
-    <script src="claim.js?v=4"></script>
-    <script src="print.js?v=4"></script>
-    <script type="module" src="cloud.js?v=4"></script>
+    <script src="app-config.js?v=7"></script>
+    <script src="default-logo.js?v=7"></script>
+    <script src="zip.js?v=7"></script>
+    <script src="claim.js?v=7"></script>
+    <script src="print.js?v=7"></script>
+    <script type="module" src="cloud.js?v=7"></script>
   </body>
 </html>

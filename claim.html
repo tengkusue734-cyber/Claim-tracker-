@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f766e" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" href="favicon.ico?v=4" sizes="any" />
-    <link rel="icon" href="icon.svg?v=4" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4" />
+    <link rel="icon" href="favicon.ico?v=7" sizes="any" />
+    <link rel="icon" href="icon.svg?v=7" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=7" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=7" />
     <title>Butiran Tuntutan · Claim Tracker</title>
   </head>
   <body>
@@ -33,6 +33,7 @@
         <div class="hero-actions">
           <button type="button" id="printClaim">Cetak / PDF</button>
           <button type="button" id="wordClaim">Muat turun Word</button>
+          <button type="button" id="zipClaim">Muat turun resit (.zip)</button>
         </div>
       </section>
 
@@ -49,6 +50,7 @@
         </div>
         <label>Sebab / remark<textarea id="decisionRemark" rows="2" maxlength="240" placeholder="Contoh: Resit tidak jelas, sila hantar semula gambar yang terang."></textarea></label>
         <button class="save-button" type="button" id="saveRemark">Simpan remark sahaja</button>
+        <p id="decisionOffline" class="offline-note" hidden>Kau belum login. Keputusan disimpan dalam peranti ini dahulu, dan naik ke cloud sebaik kau tekan <b>Login Google</b>.</p>
         <p id="decisionStatus" class="form-help"></p>
       </section>
 
@@ -124,10 +126,11 @@
     </template>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-    <script src="app-config.js?v=4"></script>
-    <script src="default-logo.js?v=4"></script>
-    <script src="claim.js?v=4"></script>
-    <script src="detail.js?v=4"></script>
-    <script type="module" src="cloud.js?v=4"></script>
+    <script src="app-config.js?v=7"></script>
+    <script src="default-logo.js?v=7"></script>
+    <script src="zip.js?v=7"></script>
+    <script src="claim.js?v=7"></script>
+    <script src="detail.js?v=7"></script>
+    <script type="module" src="cloud.js?v=7"></script>
   </body>
 </html>

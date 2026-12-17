@@ -538,3 +538,50 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none; ba
   #docRoot .brand-logo img{height:44pt;}
   #docRoot .brand td.brand-logo{padding-right:11pt;}
 }
+
+
+/* ---------- Muat turun resit & papan simpanan cloud ---------- */
+.head-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; min-width:0;}
+#bulkZip{white-space:nowrap;}
+#bulkZip:disabled{opacity:.55;}
+.cloud-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:14px 0 12px;}
+.cloud-box{
+  display:grid; gap:2px; padding:12px; min-width:0;
+  border:1px solid var(--line); border-radius:var(--r-m); background:#f7fbfa;
+}
+.cloud-box small{font-size:.62rem; font-weight:850; letter-spacing:.05em; text-transform:uppercase; color:var(--muted);}
+.cloud-box strong{font-size:1.25rem; font-weight:850; line-height:1.2;}
+.cloud-box span{font-size:.68rem; color:var(--muted); font-weight:700;}
+.cloud-box.warn{border-color:#f3c9a8; background:#fff8f1;}
+.cloud-box.warn strong{color:#b45309;}
+
+.cloud-banner{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin-bottom:14px; padding:13px 15px;
+  border:1px solid #f3c9a8; border-left:3px solid #d97706; border-radius:var(--r-m); background:#fff8f1;
+}
+.cloud-banner > div{display:grid; gap:2px; min-width:0;}
+.cloud-banner b{font-size:.82rem; color:#8a4b06;}
+.cloud-banner span{font-size:.73rem; color:var(--muted); line-height:1.5;}
+.cloud-banner button{
+  flex:none; border:0; border-radius:var(--r-s); background:#b45309; color:#fff;
+  padding:10px 16px; font-size:.76rem; font-weight:800; cursor:pointer;
+}
+.cloud-banner button:hover{background:#92400e;}
+.cloud-banner button:disabled{opacity:.6;}
+#uploadCloud{width:100%; margin-bottom:10px;}
+@media (max-width:520px){
+  .cloud-grid{grid-template-columns:1fr 1fr;}
+  .cloud-banner{align-items:flex-start;}
+  .cloud-banner button{width:100%;}
+}
+@media (max-width:420px){
+  .head-actions{width:100%; justify-content:space-between;}
+}
+
+.offline-note{
+  margin:10px 0 2px; padding:10px 12px; border-radius:var(--r-s);
+  border:1px solid #f3c9a8; background:#fff8f1; color:#8a4b06;
+  font-size:.74rem; font-weight:700; line-height:1.55;
+}
+.offline-note b{font-weight:850;}

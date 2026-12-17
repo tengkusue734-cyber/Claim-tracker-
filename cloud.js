@@ -20,6 +20,9 @@ import {
 
 const MIRROR_KEY = "claim-tracker-claims-v1";
 const PROFILE_KEY = "claim-tracker-profile-v1";
+// Kunci baharu — menyimpan ID tuntutan yang pernah disahkan wujud dalam cloud.
+// Ia membezakan "dipadam dari peranti lain" daripada "belum pernah naik".
+const KNOWN_KEY = "claim-tracker-known-ids-v1";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -31,6 +34,8 @@ const provider = new GoogleAuthProvider();
 let currentUser = null;
 let isAdmin = false;
 let unsubscribe = null;
+let remoteIds = new Set();   // ID tuntutan yang disahkan sudah ada dalam cloud
+let snapshotSeen = false;    // benar selepas snapshot pertama diterima
 
 /* ---------- Papan status login ---------- */
 const bar = document.createElement("div");
@@ -75,6 +80,13 @@ getRedirectResult(auth).catch(showAuthError);
 /* ---------- Cermin tempatan ---------- */
 function readMirror() { try { const v = JSON.parse(localStorage.getItem(MIRROR_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } }
 function writeMirror(list) { try { localStorage.setItem(MIRROR_KEY, JSON.stringify(list)); } catch (e) { console.error(e); } }
+function readKnownIds() {
+  try { const v = JSON.parse(localStorage.getItem(KNOWN_KEY)); return new Set(Array.isArray(v) ? v : []); }
+  catch { return new Set(); }
+}
+function writeKnownIds(ids) {
+  try { localStorage.setItem(KNOWN_KEY, JSON.stringify([...ids])); } catch (e) { console.error(e); }
+}
 function announce() { document.dispatchEvent(new CustomEvent("claim-cloud-data")); }
 
 /* ---------- Aliran auth ---------- */
@@ -84,6 +96,8 @@ onAuthStateChanged(auth, async user => {
 
   if (!user) {
     isAdmin = false;
+    remoteIds = new Set();
+    snapshotSeen = false;
     publish();
     authButton.textContent = "Login Google";
     setStatus("Belum login — tekan Login Google untuk sync", "offline");
@@ -130,6 +144,8 @@ function watchClaims(user) {
 
   unsubscribe = onSnapshot(ref, snapshot => {
     const remote = snapshot.docs.map(d => d.data()).filter(Boolean);
+    remoteIds = new Set(remote.map(claim => claim.id).filter(Boolean));
+    snapshotSeen = true;
     const local = readMirror();
     const localById = new Map(local.map(c => [c.id, c]));
     const merged = remote.map(claim => {
@@ -144,11 +160,23 @@ function watchClaims(user) {
       }
       return claim;
     });
-    // simpan draf tempatan yang belum sempat naik
-    local.forEach(claim => { if (!merged.some(c => c.id === claim.id) && claim.pendingSync) merged.push(claim); });
+    /* Tuntutan tempatan yang tiada dalam snapshot boleh bermaksud dua perkara
+       yang sangat berbeza. Jangan sekali-kali buang yang belum pernah naik. */
+    const knownIds = readKnownIds();
+    local.forEach(claim => {
+      if (!claim || !claim.id) return;
+      if (merged.some(c => c.id === claim.id)) return;
+      // Pernah wujud dalam cloud, kini tiada, dan tiada suntingan tempatan
+      // yang belum dihantar → ia memang dipadam dari peranti lain.
+      if (knownIds.has(claim.id) && !claim.pendingSync) return;
+      merged.push(claim);
+    });
     writeMirror(merged);
+    writeKnownIds(remoteIds);
     setStatus(`Disegerakkan · ${isAdmin ? "Admin" : "Staf"} · ${user.email}`, "online");
     announce();
+    publish();
+    document.dispatchEvent(new CustomEvent("claim-cloud-synced"));
   }, error => {
     console.error("[ClaimTracker] Sync gagal:", error);
     setStatus(`Sync gagal — ${error.code || "ralat"}`, "error");
@@ -230,6 +258,43 @@ async function flushQueue() {
   }
 }
 
+/* --------------------------------------------------------------------------
+   Tuntutan yang masih tersimpan dalam peranti ini sahaja.
+   Biasanya rekod yang dimasukkan sebelum login berjaya disambung.
+   -------------------------------------------------------------------------- */
+function pendingUploads() {
+  if (!currentUser || !snapshotSeen) return [];
+  return readMirror().filter(claim => claim && claim.id && !remoteIds.has(claim.id));
+}
+
+/* Naikkan semua rekod tempatan ke Firestore, berserta gambar resit */
+async function uploadPending(onProgress) {
+  const list = pendingUploads();
+  const result = { total: list.length, done: 0, failed: 0 };
+  if (!currentUser || !list.length) return result;
+
+  for (const claim of list) {
+    // Rekod lama tiada pemilik kerana ia dibuat sebelum login — jadikan milik pengguna semasa
+    if (!claim.ownerUid) claim.ownerUid = currentUser.uid;
+    if (!claim.ownerEmail) claim.ownerEmail = currentUser.email || "";
+    const ok = await pushClaim(claim);
+    if (ok) { result.done += 1; remoteIds.add(claim.id); } else { result.failed += 1; }
+    if (typeof onProgress === "function") onProgress({ ...result, claim });
+  }
+
+  // Simpan pemilik dalam cermin tempatan supaya ia tak hilang bila halaman dimuat semula
+  if (result.done) {
+    const mirror = readMirror();
+    list.forEach(uploaded => {
+      const found = mirror.find(c => c.id === uploaded.id);
+      if (found) { found.ownerUid = uploaded.ownerUid; found.ownerEmail = uploaded.ownerEmail; }
+    });
+    writeMirror(mirror);
+    announce();
+  }
+  return result;
+}
+
 function publish() {
   window.ctCloud = {
     ready: true,
@@ -238,7 +303,11 @@ function publish() {
     save: claim => pushClaim(claim),
     remove: id => removeClaim(id),
     receipts: id => fetchReceipts(id),
-    flush: flushQueue
+    flush: flushQueue,
+    synced: snapshotSeen,
+    inCloud: () => remoteIds.size,
+    pending: () => pendingUploads(),
+    uploadAll: onProgress => uploadPending(onProgress)
   };
   document.dispatchEvent(new CustomEvent("claim-cloud-ready"));
 }
