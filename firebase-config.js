@@ -1,14 +1,11 @@
-/* ==========================================================================
-   GANTIKAN DENGAN TETAPAN FIREBASE KAU
-   Cara paling senang: buka repo financial-tracker kau di GitHub,
-   buka fail firebase-config.js, copy semua isinya dan tampal di sini.
-   Ia projek Firebase yang sama — tiada projek baharu diperlukan.
-   ========================================================================== */
+// Konfigurasi Firebase untuk Financial Tracker.
+// Nilai di bawah selamat untuk repository public — ia bukan password.
+// Keselamatan data bergantung pada Firestore Security Rules (lihat firestore.rules).
 export const firebaseConfig = {
-  apiKey: "GANTI_DENGAN_API_KEY_KAU",
-  authDomain: "GANTI.firebaseapp.com",
-  projectId: "GANTI",
-  storageBucket: "GANTI.appspot.com",
-  messagingSenderId: "GANTI",
-  appId: "GANTI"
+  apiKey: "AIzaSyCgLmbJKFeDHRYXgtjaFcQAlSxIT_nvf0I",
+  authDomain: "financial-tracker-beeb9.firebaseapp.com",
+  projectId: "financial-tracker-beeb9",
+  storageBucket: "financial-tracker-beeb9.firebasestorage.app",
+  messagingSenderId: "145410976388",
+  appId: "1:145410976388:web:c4b4ec84278e141623b0d1"
 };
